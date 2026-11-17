@@ -7,7 +7,7 @@ export default function Sculpture({reduced}:{reduced:boolean}){
  useEffect(()=>{
   if(!host.current)return;
   const el=host.current;let renderer:THREE.WebGLRenderer;
-  try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'})}catch{setFailed(true);return}
+  try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})}catch{setFailed(true);return}
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;el.appendChild(renderer.domElement);
   const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,.05,9.7);
   const pmrem=new THREE.PMREMGenerator(renderer);const room=new RoomEnvironment();const env=pmrem.fromScene(room,.04);scene.environment=env.texture;room.dispose();pmrem.dispose();
@@ -38,5 +38,5 @@ export default function Sculpture({reduced}:{reduced:boolean}){
   el.addEventListener('pointermove',pointer);el.addEventListener('pointerleave',leave);document.addEventListener('visibilitychange',visibility);renderer.domElement.addEventListener('webglcontextlost',loss);draw();
   return()=>{disposed=true;cancelAnimationFrame(frame);resize.disconnect();observer.disconnect();el.removeEventListener('pointermove',pointer);el.removeEventListener('pointerleave',leave);document.removeEventListener('visibilitychange',visibility);renderer.domElement.removeEventListener('webglcontextlost',loss);group.traverse(obj=>{if(obj instanceof THREE.Mesh||obj instanceof THREE.Line){obj.geometry.dispose();if(Array.isArray(obj.material))obj.material.forEach(m=>m.dispose());else obj.material.dispose()}});env.dispose();renderer.dispose();renderer.domElement.remove()};
  },[reduced]);
- return <div className="sculpture" ref={host} role="img" aria-label="V — MZ">{failed&&<span className="flat-v">V</span>}</div>
+ return <div className={`sculpture${failed?' sculpture-failed':''}`} ref={host} role="img" aria-label="V — MZ">{failed&&<span className="flat-v">V</span>}</div>
 }

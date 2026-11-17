@@ -19,3 +19,5 @@ footer{background:#1c1d20;color:#e9eaeb;padding:95px var(--gutter) 30px}.footer-
 .sculpture{top:2%}.sculpture-fallback{top:7%}main:focus{outline:none}
 @media(max-width:900px){.sculpture{top:7%}}
 @media(max-width:600px){.sculpture{top:24%}.header nav{gap:10px}.header nav>a,.language{min-height:44px;display:flex;align-items:center}.contact-nav{display:flex}.brand{font-size:17px}.brand svg{width:19px}.language{padding-left:10px}}
+.sculpture-failed canvas{display:none}
+@media(max-width:600px){.header nav{gap:4px}.header nav>a,.language{min-width:44px;justify-content:center}}
