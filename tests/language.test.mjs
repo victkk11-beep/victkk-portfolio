@@ -11,6 +11,8 @@ test('language negotiation respects preference order and explicit selection',()=
 });
 test('native greeting and site content are negotiated independently',()=>{
  assert.equal(greetingFor(['ja-JP']),'こんにちは');
+ assert.equal(greetingFor(['ar-SA']),'مرحبا');
+ assert.equal(greetingFor(['ru-RU']),'Привет');
  assert.equal(greetingFor(['fr-FR'],'zh'),'你好');
  assert.equal(greetingFor(['unknown']),'Hello');
 });
@@ -19,7 +21,7 @@ test('opening ends on the selected greeting without an earlier duplicate',()=>{
   const words=greetingSequence(target);
   assert.equal(words.at(-1),target);
   assert.equal(words.filter(word=>word===target).length,1);
-  assert.ok(words.length>=7);
+  assert.ok(words.length>=13);
  }
 });
 test('blocked storage does not prevent site access',()=>{

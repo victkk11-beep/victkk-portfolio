@@ -17,7 +17,7 @@ function Intro({onDone}:{onDone:()=>void}){
  const words=greetingSequence(target);
  useEffect(()=>{const timer=setTimeout(onDone,reduced?300:1750);return()=>clearTimeout(timer)},[onDone,reduced]);
  return <motion.div className="intro" role="status" aria-label={target} initial={{y:0}} exit={{y:'-110%',transition:{duration:reduced?.15:.65,ease}}}>
-   <div className="greeting-mask" aria-hidden="true"><motion.div initial={{y:0}} animate={{y:reduced?`-${(words.length-1)*100/words.length}%`:words.map((_,i)=>`-${i*100/words.length}%`)}} transition={{duration:reduced?0:1.45,ease:words.slice(1).map(()=>ease)}}>{words.map((word,i)=><div className="greeting" key={i}><span className="greeting-dot"/>{word}</div>)}</motion.div></div>
+   <div className="greeting-mask" aria-hidden="true"><motion.div initial={{y:0}} animate={{y:reduced?`-${(words.length-1)*100/words.length}%`:words.map((_,i)=>`-${i*100/words.length}%`)}} transition={{duration:reduced?0:1.35,ease:words.slice(1).map(()=>ease)}}>{words.map((word,i)=><div className="greeting" key={i}><span className="greeting-dot"/>{word}</div>)}</motion.div></div>
  </motion.div>
 }
 function Artwork({kind}:{kind:string}){
