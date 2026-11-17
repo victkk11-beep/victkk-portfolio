@@ -15,7 +15,10 @@ export function greetingFor(languages = [], saved = undefined) {
   return greetings[languages[0]?.toLowerCase().split('-')[0]] || 'Hello';
 }
 export function greetingSequence(target) {
-  return ['Hello','Bonjour','Hola','Ciao','こんにちは','안녕하세요','Hallo','Olá','你好','Привет','مرحبا','नमस्ते','Merhaba'].filter(word => word !== target).concat(target);
+  const first = target === 'Hello' ? 'Bonjour' : 'Hello';
+  const pool = ['Hello','Bonjour','Hola','Ciao','こんにちは','안녕하세요','Hallo','Olá','你好','Привет','مرحبا','नमस्ते','Merhaba'].filter(word => word !== target && word !== first);
+  const offset = Math.floor(Math.random() * pool.length);
+  return [first, ...pool.slice(offset), ...pool.slice(0, offset)].slice(0, 8).concat(target);
 }
 export function stored(storage, key, value) {
   try { const target = typeof storage === 'string' ? window[storage] : storage; if (value !== undefined) target.setItem(key, value); else return target.getItem(key); } catch { return null; }

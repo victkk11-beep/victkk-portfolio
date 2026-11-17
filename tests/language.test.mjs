@@ -21,7 +21,8 @@ test('opening ends on the selected greeting without an earlier duplicate',()=>{
   const words=greetingSequence(target);
   assert.equal(words.at(-1),target);
   assert.equal(words.filter(word=>word===target).length,1);
-  assert.ok(words.length>=13);
+  assert.equal(words.length,9);
+  assert.equal(new Set(words).size,9);
  }
 });
 test('blocked storage does not prevent site access',()=>{

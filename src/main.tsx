@@ -14,10 +14,11 @@ function getWork(){return new URLSearchParams(location.search).get('work')}
 function Intro({onDone}:{onDone:()=>void}){
  const reduced=useReducedMotion();
  const [target]=useState(()=>greetingFor(navigator.languages));
- const words=greetingSequence(target);
- useEffect(()=>{const timer=setTimeout(onDone,reduced?300:1750);return()=>clearTimeout(timer)},[onDone,reduced]);
- return <motion.div className="intro" role="status" aria-label={target} initial={{y:0}} exit={{y:'-110%',transition:{duration:reduced?.15:.65,ease}}}>
-   <div className="greeting-mask" aria-hidden="true"><motion.div initial={{y:0}} animate={{y:reduced?`-${(words.length-1)*100/words.length}%`:words.map((_,i)=>`-${i*100/words.length}%`)}} transition={{duration:reduced?0:1.35,ease:words.slice(1).map(()=>ease)}}>{words.map((word,i)=><div className="greeting" key={i}><span className="greeting-dot"/>{word}</div>)}</motion.div></div>
+ const [words]=useState(()=>greetingSequence(target));
+ const [index,setIndex]=useState(0);
+ useEffect(()=>{const timers=reduced?[]:words.slice(1).map((_,i)=>setTimeout(()=>setIndex(i+1),1050+i*150));timers.push(setTimeout(onDone,reduced?300:2300));return()=>timers.forEach(clearTimeout)},[onDone,reduced,words]);
+ return <motion.div className="intro" role="status" aria-label={target} initial={{y:0}} exit={{y:'-110%',transition:{duration:reduced?.15:.8,ease:[0.76,0,0.24,1]}}}>
+   <motion.div className="greeting-mask" aria-hidden="true" initial={{opacity:reduced?1:0}} animate={{opacity:1}} transition={{delay:reduced?0:.5,duration:reduced?0:.8,ease}}><div className="greeting"><span className="greeting-dot"/>{reduced?target:words[index]}</div></motion.div>
  </motion.div>
 }
 function Artwork({kind}:{kind:string}){
