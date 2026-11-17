@@ -11,14 +11,13 @@ const ease=[0.22,1,0.36,1] as const;
 function Arrow({diagonal=false}:{diagonal?:boolean}){return <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d={diagonal?'M5 19 19 5M5 5h14v14':'M4 12h16m-6-6 6 6-6 6'} stroke="currentColor" strokeWidth="1.5"/></svg>}
 function Mark(){return <svg viewBox="0 0 40 36" fill="none" aria-hidden="true"><path d="m4 4 16 27L36 4M10 4l10 18L30 4" stroke="currentColor" strokeWidth="2"/></svg>}
 function getWork(){return new URLSearchParams(location.search).get('work')}
-function Intro({lang,onDone}:{lang:Lang,onDone:()=>void}){
+function Intro({onDone}:{onDone:()=>void}){
  const reduced=useReducedMotion();
  const [target]=useState(()=>greetingFor(navigator.languages));
  const words=greetingSequence(target);
  useEffect(()=>{const timer=setTimeout(onDone,reduced?300:1750);return()=>clearTimeout(timer)},[onDone,reduced]);
- return <motion.div className="intro" role="dialog" aria-modal="true" aria-label={target} initial={{y:0}} exit={{y:'-110%',transition:{duration:reduced?.15:.65,ease}}}>
-   <span className="intro-name">Victkk</span><div className="greeting-mask" aria-hidden="true"><motion.div initial={{y:0}} animate={{y:reduced?`-${(words.length-1)*100/words.length}%`:words.map((_,i)=>`-${i*100/words.length}%`)}} transition={{duration:reduced?0:1.45,ease:'linear'}}>{words.map((word,i)=><div className="greeting" key={i}><span className="greeting-dot"/>{word}</div>)}</motion.div></div>
-   <button autoFocus className="intro-skip" onClick={onDone}>{copy[lang].skip}<Arrow/></button>
+ return <motion.div className="intro" role="status" aria-label={target} initial={{y:0}} exit={{y:'-110%',transition:{duration:reduced?.15:.65,ease}}}>
+   <div className="greeting-mask" aria-hidden="true"><motion.div initial={{y:0}} animate={{y:reduced?`-${(words.length-1)*100/words.length}%`:words.map((_,i)=>`-${i*100/words.length}%`)}} transition={{duration:reduced?0:1.45,ease:words.slice(1).map(()=>ease)}}>{words.map((word,i)=><div className="greeting" key={i}><span className="greeting-dot"/>{word}</div>)}</motion.div></div>
  </motion.div>
 }
 function Artwork({kind}:{kind:string}){
@@ -49,7 +48,7 @@ function App(){
   if(!reduced&&document.startViewTransition&&!section)document.startViewTransition(update);else update();
  }
  function jump(e:React.MouseEvent<HTMLAnchorElement>,section:string){e.preventDefault();if(work)navigate(null,section);else document.getElementById(section)?.scrollIntoView({behavior:reduced?'instant':'smooth'})}
- return <><AnimatePresence onExitComplete={()=>{if(replaying.current){replayButton.current?.focus({preventScroll:true});replaying.current=false}else document.getElementById('main')?.focus({preventScroll:true})}}>{intro&&<Intro lang={lang} onDone={closeIntro}/>}</AnimatePresence><div inert={intro}>
+ return <><AnimatePresence onExitComplete={()=>{if(replaying.current){replayButton.current?.focus({preventScroll:true});replaying.current=false}else document.getElementById('main')?.focus({preventScroll:true})}}>{intro&&<Intro onDone={closeIntro}/>}</AnimatePresence><div inert={intro}>
  <a className="skip-link" href="#main">{lang==='zh'?'跳到内容':'Skip to content'}</a>
  <header className={`header ${work?'header-detail':''}`}><a className="brand" href="/" onClick={e=>{e.preventDefault();navigate(null,'top')}} aria-label="Victkk home"><Mark/><span>Victkk</span></a><nav aria-label={lang==='zh'?'主导航':'Main navigation'}><a href="#work" onClick={e=>jump(e,'work')}>{c.work}</a><a href="#about" onClick={e=>jump(e,'about')}>{c.about}</a><a className="contact-nav" href="#contact" onClick={e=>jump(e,'contact')}>{c.contact}</a><button className="language" onClick={switchLang} aria-label={lang==='zh'?'Switch to English':'切换为中文'}><span className={lang==='zh'?'active':''}>中</span><span className="lang-divider">/</span><span className={lang==='en'?'active':''}>EN</span></button></nav></header>
  <main id="main" tabIndex={-1}>{work ? project ? <article className="detail"><button className="back-link" onClick={()=>navigate(null)}><Arrow/>{c.back}</button><div className="detail-title"><h1 tabIndex={-1}>{project.name[lang]}</h1><span>{project.type}</span></div><Artwork kind={project.kind}/><div className="detail-copy"><h2>{c.draft}</h2><p>{c.draftText}</p></div><button className="next-project" onClick={()=>navigate(projects[(projects.findIndex(p=>p.id===work)+1)%projects.length].id)}>{c.next}<Arrow/></button></article>:<section className="not-found"><h1>404</h1><p>{lang==='zh'?'这个作品还没有出现。':'This work isn’t here yet.'}</p><button onClick={()=>navigate(null)}>{c.back}</button></section>:<>
