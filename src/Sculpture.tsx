@@ -17,7 +17,7 @@ export default function Sculpture({reduced}:{reduced:boolean}){
   const shape=new THREE.Shape();const outline=[[-1.8,1.8],[-.84,1.8],[.05,-.65],[.93,1.8],[1.85,1.8],[.48,-1.85],[-.44,-1.85]];
   outline.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
   const geo=new THREE.ExtrudeGeometry(shape,{depth:.58,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.075,bevelThickness:.075,curveSegments:8});geo.translate(0,0,-.29);
-  const material=new THREE.MeshStandardMaterial({color:0x92979b,metalness:1,roughness:.28});
+  const material=new THREE.MeshPhysicalMaterial({color:0xb0b5b8,metalness:1,roughness:.46,anisotropy:.65});
   const group=new THREE.Group();const mesh=new THREE.Mesh(geo,material);group.add(mesh);scene.add(group);
   const lineMaterial=new THREE.LineBasicMaterial({color:0x1c1d20,transparent:true,opacity:.42});
   // MZ lives within the V's two front facets, rather than changing its silhouette.
