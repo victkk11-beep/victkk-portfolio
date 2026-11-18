@@ -4,7 +4,7 @@ export const copy = {
  en:{work:'Work',about:'About',contact:'Contact',tagline:['Ideas into','things.'],role:'Independent AI creator',medium:'Websites, films & design',explore:'Explore work',selected:'Always in the making.',pending:'Selection in progress',note:'Turning curiosity into things you can experience.',aboutTitle:['A thought.','Then a thing.'],aboutBody:'I’m Victkk. I build websites, make videos, and explore design with AI. This is a space for the things that take shape along the way.',footer:'Let’s talk ideas.',contactSoon:'Contact coming soon',back:'Back to work',next:'Next direction',draft:'Work coming soon',draftText:'This space is reserved for real work. The selection is still being prepared; no project has been published here yet.',all:'Explore all work',skip:'Skip intro',replay:'Replay greeting',made:'Stay curious. Keep making.',detail:'Explore this direction',hint:'Move to discover the details',privacy:'A public contact address will appear here once confirmed.'}
 };
 export const projects = [
- {id:'web',name:{zh:'从想法到网页',en:'Ideas, made interactive'},type:'Vibe coding',caption:{zh:'可以点击、使用、探索的想法。',en:'Ideas you can click, use, and explore.'},kind:'web'},
+ {id:'web',name:{zh:'附近机会雷达',en:'Nearby Social Radar'},type:'Website · Product',caption:{zh:'让附近的活动，更容易被发现。',en:'Making nearby activities easier to discover.'},kind:'web'},
  {id:'film',name:{zh:'画面之外',en:'Beyond the frame'},type:'Film & motion',caption:{zh:'用影像，表达另一种可能。',en:'Another way to see a possibility.'},kind:'film'},
  {id:'design',name:{zh:'形状与想象',en:'Form & possibility'},type:'Visual design',caption:{zh:'在形式与细节之间，继续探索。',en:'An ongoing exploration of form and detail.'},kind:'design'}
 ] as const;
