@@ -22,7 +22,7 @@ function Intro({onDone}:{onDone:()=>void}){
  </motion.div>
 }
 function Artwork({kind}:{kind:string}){
- return <div className={`artwork art-${kind}`} style={{viewTransitionName:`art-${kind}`}} aria-hidden="true">{kind==='web'?<div className="radar-collage"><img className="radar-screen radar-home" src="/radar.webp" alt="" loading="lazy" width="1440" height="900"/><img className="radar-screen radar-list" src="/radar-functional.webp" alt="" loading="lazy" width="1440" height="900"/><img className="radar-screen radar-phone" src="/radar-phone.webp" alt="" loading="lazy" width="390" height="844"/></div>:kind==='film'?<><div className="film-light"/><div className="film-frame"/><span className="film-word">FRAME</span><span className="art-caption">LIGHT / TIME / MOTION</span></>:<><div className="type-grid">{['V','i','c','t','k','k'].map((x,i)=><span key={i}>{x}</span>)}</div><span className="art-caption">FORM FOLLOWS CURIOSITY</span></>}</div>
+ return <div className={`artwork art-${kind}`} style={{viewTransitionName:`art-${kind}`}} aria-hidden="true">{kind==='web'?<img className="radar-preview" src="/radar.webp" alt="" loading="lazy" width="1440" height="900"/>:kind==='film'?<><div className="film-light"/><div className="film-frame"/><span className="film-word">FRAME</span><span className="art-caption">LIGHT / TIME / MOTION</span></>:<><div className="type-grid">{['V','i','c','t','k','k'].map((x,i)=><span key={i}>{x}</span>)}</div><span className="art-caption">FORM FOLLOWS CURIOSITY</span></>}</div>
 }
 function ProjectVisual({kind,label,featured}:{kind:string,label:string,featured:boolean}){
  const ref=useRef<HTMLDivElement>(null);const reduced=useReducedMotion();
