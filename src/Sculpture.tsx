@@ -11,15 +11,15 @@ export default function Sculpture({reduced}:{reduced:boolean}){
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;el.appendChild(renderer.domElement);
   const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,.05,9.7);
   const pmrem=new THREE.PMREMGenerator(renderer);const room=new RoomEnvironment();const env=pmrem.fromScene(room,.04);scene.environment=env.texture;room.dispose();pmrem.dispose();
-  scene.add(new THREE.AmbientLight(0xffffff,1.5));
-  const key=new THREE.DirectionalLight(0xffffff,4);key.position.set(-3,5,5);scene.add(key);
-  const rim=new THREE.DirectionalLight(0xd9e4f1,3);rim.position.set(4,0,2);scene.add(rim);
+  scene.add(new THREE.AmbientLight(0xfff8f0,.8));
+  const key=new THREE.DirectionalLight(0xfff8ef,2.2);key.position.set(-3,5,5);scene.add(key);
+  const rim=new THREE.DirectionalLight(0xffffff,1.1);rim.position.set(4,0,2);scene.add(rim);
   const shape=new THREE.Shape();const outline=[[-1.8,1.8],[-.84,1.8],[.05,-.65],[.93,1.8],[1.85,1.8],[.48,-1.85],[-.44,-1.85]];
   outline.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
   const geo=new THREE.ExtrudeGeometry(shape,{depth:.58,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.075,bevelThickness:.075,curveSegments:8});geo.translate(0,0,-.29);
-  const material=new THREE.MeshPhysicalMaterial({color:0xb0b5b8,metalness:1,roughness:.46,anisotropy:.65});
+  const material=new THREE.MeshPhysicalMaterial({color:0xeeeae3,metalness:0,roughness:.72});
   const group=new THREE.Group();const mesh=new THREE.Mesh(geo,material);group.add(mesh);scene.add(group);
-  const lineMaterial=new THREE.LineBasicMaterial({color:0x1c1d20,transparent:true,opacity:.42});
+  const lineMaterial=new THREE.LineBasicMaterial({color:0x827d75,transparent:true,opacity:.32});
   // MZ lives within the V's two front facets, rather than changing its silhouette.
   const left=[[-1.48,1.32],[-1.1,.36],[-1.17,1.09],[-.72,.52],[-1.04,1.32]];
   const right=[[.94,1.3],[1.42,1.3],[.55,-.06],[1,-.06]];
