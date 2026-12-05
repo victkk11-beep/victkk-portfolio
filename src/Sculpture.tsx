@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import * as THREE from 'three';
-import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+import model from './v-mesh.json';
 
 export default function Sculpture({reduced}:{reduced:boolean}){
  const host=useRef<HTMLDivElement>(null);const [failed,setFailed]=useState(false);
@@ -8,31 +8,32 @@ export default function Sculpture({reduced}:{reduced:boolean}){
   if(!host.current)return;
   const el=host.current;let renderer:THREE.WebGLRenderer;
   try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})}catch{setFailed(true);return}
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;el.appendChild(renderer.domElement);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.8;el.appendChild(renderer.domElement);
   const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,.05,9.7);
-  const pmrem=new THREE.PMREMGenerator(renderer);const room=new RoomEnvironment();const env=pmrem.fromScene(room,.04);scene.environment=env.texture;room.dispose();pmrem.dispose();
-  scene.add(new THREE.AmbientLight(0xfff8f0,.8));
-  const key=new THREE.DirectionalLight(0xfff8ef,2.2);key.position.set(-3,5,5);scene.add(key);
-  const rim=new THREE.DirectionalLight(0xffffff,1.1);rim.position.set(4,0,2);scene.add(rim);
-  const shape=new THREE.Shape();const outline=[[-1.8,1.8],[-.84,1.8],[.05,-.65],[.93,1.8],[1.85,1.8],[.48,-1.85],[-.44,-1.85]];
-  outline.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
-  const geo=new THREE.ExtrudeGeometry(shape,{depth:.58,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.075,bevelThickness:.075,curveSegments:8});geo.translate(0,0,-.29);
-  const material=new THREE.MeshPhysicalMaterial({color:0xeeeae3,metalness:0,roughness:.72});
+  const pmrem=new THREE.PMREMGenerator(renderer);const studio=new THREE.Scene();studio.background=new THREE.Color(0x898b8b);
+  const panelGeometry=new THREE.PlaneGeometry(1,1);const panelMaterial=new THREE.MeshBasicMaterial({color:new THREE.Color(1.4,1.4,1.4),side:THREE.DoubleSide});
+  for(const [x,y,z,w,h] of [[-4,3,3,3,7],[4,2,1,2.5,6],[0,6,-2,7,2],[-1,1,-5,1,7]]){const panel=new THREE.Mesh(panelGeometry,panelMaterial);panel.position.set(x,y,z);panel.scale.set(w,h,1);panel.lookAt(0,0,0);studio.add(panel)}
+  const env=pmrem.fromScene(studio,.2);scene.environment=env.texture;panelGeometry.dispose();panelMaterial.dispose();pmrem.dispose();
+  scene.add(new THREE.AmbientLight(0xfff8f0,.42));
+  const key=new THREE.PointLight(0xfff8ef,75);key.position.set(-3,4,5);scene.add(key);
+  const fill=new THREE.PointLight(0xffffff,24);fill.position.set(4,1,4);scene.add(fill);
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(model.positions,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(model.normals,3));
+  const material=new THREE.MeshStandardMaterial({color:0xe3e5e3,metalness:.68,roughness:.58,envMapIntensity:1.25,side:THREE.DoubleSide});
   const group=new THREE.Group();const mesh=new THREE.Mesh(geo,material);group.add(mesh);scene.add(group);
-  const lineMaterial=new THREE.LineBasicMaterial({color:0x827d75,transparent:true,opacity:.32});
+  const lineMaterial=new THREE.LineBasicMaterial({color:0x45494a,transparent:true,opacity:.27});
   // MZ lives within the V's two front facets, rather than changing its silhouette.
-  const left=[[-1.48,1.32],[-1.1,.36],[-1.17,1.09],[-.72,.52],[-1.04,1.32]];
-  const right=[[.94,1.3],[1.42,1.3],[.55,-.06],[1,-.06]];
-  for(const points of [left,right]){const geometry=new THREE.BufferGeometry().setFromPoints(points.map(([x,y])=>new THREE.Vector3(x,y,.373)));group.add(new THREE.Line(geometry,lineMaterial))}
-  const contour=new THREE.LineSegments(new THREE.EdgesGeometry(geo,35),new THREE.LineBasicMaterial({color:0xe9eaeb,transparent:true,opacity:.12}));group.add(contour);
-  group.rotation.set(.1,-.36,-.13);
-  let targetX=.1,targetY=-.36,frame=0,visible=true,disposed=false;
+  const left=[[-1.20,.91],[-1.28,1.18],[-1.12,1.04],[-1.06,1.18],[-.98,.91]];
+  const right=[[.98,1.18],[1.23,1.18],[1.03,.91],[1.28,.91]];
+  const ray=new THREE.Raycaster();
+  for(const points of [left,right]){const surface=points.map(([x,y])=>{ray.set(new THREE.Vector3(x,y,2),new THREE.Vector3(0,0,-1));const hit=ray.intersectObject(mesh)[0];return new THREE.Vector3(x,y,(hit?.point.z??.4)+.006)});const geometry=new THREE.BufferGeometry().setFromPoints(surface);group.add(new THREE.Line(geometry,lineMaterial))}
+  group.rotation.set(.02,-.12,0);
+  let targetX=.02,targetY=-.12,frame=0,visible=true,disposed=false;
   function render(){frame=0;if(disposed||!visible||document.hidden)return;group.rotation.x+=(targetX-group.rotation.x)*.09;group.rotation.y+=(targetY-group.rotation.y)*.09;renderer.render(scene,camera);if(Math.abs(targetX-group.rotation.x)+Math.abs(targetY-group.rotation.y)>.0003)frame=requestAnimationFrame(render)}
   function draw(){if(!frame&&!disposed&&visible&&!document.hidden)frame=requestAnimationFrame(render)}
   const resize=new ResizeObserver(()=>{const {width,height}=el.getBoundingClientRect();renderer.setSize(width,height);camera.aspect=width/height;camera.updateProjectionMatrix();draw()});resize.observe(el);
   const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)draw();else{cancelAnimationFrame(frame);frame=0}},{threshold:0});observer.observe(el);
-  function pointer(e:PointerEvent){if(reduced||e.pointerType==='touch')return;const r=el.getBoundingClientRect();targetX=.1+(e.clientY-r.top-r.height/2)/r.height*.16;targetY=-.36+(e.clientX-r.left-r.width/2)/r.width*.36;draw()}
-  function leave(){targetX=.1;targetY=-.36;draw()}
+  function pointer(e:PointerEvent){if(reduced||e.pointerType==='touch')return;const r=el.getBoundingClientRect();targetX=.02+(e.clientY-r.top-r.height/2)/r.height*.1;targetY=-.12+(e.clientX-r.left-r.width/2)/r.width*.18;draw()}
+  function leave(){targetX=.02;targetY=-.12;draw()}
   function visibility(){if(document.hidden){cancelAnimationFrame(frame);frame=0}else draw()}
   function loss(e:Event){e.preventDefault();setFailed(true)}
   el.addEventListener('pointermove',pointer);el.addEventListener('pointerleave',leave);document.addEventListener('visibilitychange',visibility);renderer.domElement.addEventListener('webglcontextlost',loss);draw();
